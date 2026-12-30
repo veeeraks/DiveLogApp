@@ -2,12 +2,12 @@ import { StatusBar } from 'expo-status-bar'
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native'
 import { addDoc, collection, DIVES, firestore, serverTimestamp } from '../firebase/Config'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
-import React, { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { DiveData } from '../types/Dive'
 
 export default function AddDiveScreen() {
 
-    const [diveData, setDiveData] = useState<DiveData>({
+    const [newDiveData, setNewDiveData] = useState<DiveData>({
         name: '',
         location: '',
         date: '',
@@ -20,23 +20,24 @@ export default function AddDiveScreen() {
 
     const handleSaveDive = async (): Promise<void> => {
 
-        if (!diveData.name || !diveData.location || !diveData.date) return;
+        if (!newDiveData.name || !newDiveData.location || !newDiveData.date) return;
 
         setIsSaving(true);
 
         try {
             const colRef = collection(firestore, DIVES);
             await addDoc(colRef, {
-                name: diveData.name,
-                location: diveData.location,
-                date: diveData.date,
-                ...(diveData.duration && { duration: diveData.duration }),
-                ...(diveData.maxDepth && { maxDepth: diveData.maxDepth }),
-                ...(diveData.notes && { notes: diveData.notes }),
+                name: newDiveData.name,
+                location: newDiveData.location,
+                date: newDiveData.date,
+                // if duration has a value, add it to the object & if not, nothing is added
+                ...(newDiveData.duration && { duration: newDiveData.duration }),
+                ...(newDiveData.maxDepth && { maxDepth: newDiveData.maxDepth }),
+                ...(newDiveData.notes && { notes: newDiveData.notes }),
                 createdAt: serverTimestamp(),
             });
 
-            setDiveData({
+            setNewDiveData({
                 name: '',
                 location: '',
                 date: '',
@@ -59,38 +60,40 @@ export default function AddDiveScreen() {
                     <Text style={styles.inputLabel}>Dive Name</Text>
                     <TextInput
                         style={styles.input}
-                        value={diveData.name}
-                        onChangeText={(text) => setDiveData({ ...diveData, name: text })}
+                        value={newDiveData.name}
+                        // ... copies the existing newDiveData and updates the name field with the new text
+                        onChangeText={(text) => setNewDiveData({ ...newDiveData, name: text })}
                     />
                     <Text style={styles.inputLabel}>Location</Text>
                     <TextInput
                         style={styles.input}
-                        value={diveData.location}
-                        onChangeText={(text) => setDiveData({ ...diveData, location: text })}
+                        value={newDiveData.location}
+                        onChangeText={(text) => setNewDiveData({ ...newDiveData, location: text })}
                     />
                     <Text style={styles.inputLabel}>Date</Text>
                     <TextInput
                         style={styles.input}
-                        value={diveData.date}
-                        onChangeText={(text) => setDiveData({ ...diveData, date: text })}
+                        value={newDiveData.date}
+                        placeholder="YYYY-MM-DD"
+                        onChangeText={(text) => setNewDiveData({ ...newDiveData, date: text })}
                     />
                     <Text style={styles.inputLabel}>Duration</Text>
                     <TextInput
                         style={styles.input}
-                        value={diveData.duration}
-                        onChangeText={(text) => setDiveData({ ...diveData, duration: text })}
+                        value={newDiveData.duration}
+                        onChangeText={(text) => setNewDiveData({ ...newDiveData, duration: text })}
                     />
                     <Text style={styles.inputLabel}>Max Depth</Text>
                     <TextInput
                         style={styles.input}
-                        value={diveData.maxDepth}
-                        onChangeText={(text) => setDiveData({ ...diveData, maxDepth: text })}
+                        value={newDiveData.maxDepth}
+                        onChangeText={(text) => setNewDiveData({ ...newDiveData, maxDepth: text })}
                     />
                     <Text style={styles.inputLabel}>Notes</Text>
                     <TextInput
                         style={styles.input}
-                        value={diveData.notes}
-                        onChangeText={(text) => setDiveData({ ...diveData, notes: text })}
+                        value={newDiveData.notes}
+                        onChangeText={(text) => setNewDiveData({ ...newDiveData, notes: text })}
                     />
                     <Button title="Save" onPress={handleSaveDive} disabled={isSaving} />
                 </View>
