@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react'
 import { DiveData } from '../types/Dive'
 
 export default function AddDiveScreen() {
+
     const [diveData, setDiveData] = useState<DiveData>({
         name: '',
         location: '',
@@ -15,50 +16,26 @@ export default function AddDiveScreen() {
         notes: ''
     })
 
-    const handleSaveDive = async (): Promise<void> => {
-        try {
-            const colRef = collection(firestore,DIVES);
-            
-            await addDoc(colRef, {
-                name: diveData.name,
-                location: diveData.location,
-                date: diveData.date,
-                duration: diveData.duration,
-                maxDepth: diveData.maxDepth,
-                notes: diveData.notes,
-                createdAt: serverTimestamp(),
-            });
-
-            setDiveData({
-                name: '',
-                location: '',
-                date: '',
-                duration: '',
-                maxDepth: '',
-                notes: ''
-            });
-
-        } catch (error) {
-            console.error('Error saving dive: ', error);
-        }
-    }
-
     const [isSaving, setIsSaving] = useState(false);
 
-    const handleSaveButtonPress = async (): Promise<void> => {
-        if (!diveData.name || !diveData.location || !diveData.date || !diveData.duration || !diveData.maxDepth) return;
+    const handleSaveDive = async (): Promise<void> => {
+
+        if (!diveData.name || !diveData.location || !diveData.date) return;
+
         setIsSaving(true);
+
         try {
             const colRef = collection(firestore, DIVES);
             await addDoc(colRef, {
                 name: diveData.name,
                 location: diveData.location,
                 date: diveData.date,
-                duration: diveData.duration,
-                maxDepth: diveData.maxDepth,
-                notes: diveData.notes,
+                ...(diveData.duration && { duration: diveData.duration }),
+                ...(diveData.maxDepth && { maxDepth: diveData.maxDepth }),
+                ...(diveData.notes && { notes: diveData.notes }),
                 createdAt: serverTimestamp(),
             });
+
             setDiveData({
                 name: '',
                 location: '',
@@ -115,7 +92,7 @@ export default function AddDiveScreen() {
                         value={diveData.notes}
                         onChangeText={(text) => setDiveData({ ...diveData, notes: text })}
                     />
-                    <Button title="Save" onPress={handleSaveButtonPress} />
+                    <Button title="Save" onPress={handleSaveDive} disabled={isSaving} />
                 </View>
                 <StatusBar style="auto" />
             </SafeAreaView>
