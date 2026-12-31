@@ -1,11 +1,49 @@
+import { useEffect, useState } from 'react';
+import { Button, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import DiveDetailCard from '../components/DiveDetailCard';
-import type { DiveStackParamList } from '../types/Dive';
+import { doc, firestore, DIVES, onSnapshot } from '../firebase/Config';
+import type { DiveData, DiveRecord, DiveStackParamList } from '../types/Dive';
 
 // Props tells the type of the navigation stack and the screen name
 type Props = NativeStackScreenProps<DiveStackParamList, 'DiveDetail'>;
 
 // Displays the details of a specific dive, route.params.dive is the dive record passed from the previous screen
-export default function DiveDetailScreen({ route }: Props) {
-    return <DiveDetailCard dive={route.params.dive} />;
+export default function DiveDetailScreen({ navigation, route }: Props) {
+    const [dive, setDive] = useState<DiveRecord>(route.params.dive);
+
+    useEffect(() => {
+        const diveRef = doc(firestore, DIVES, route.params.dive.id);
+        const unsubscribe = onSnapshot(diveRef, (snapshot) => {
+            if (snapshot.exists()) {
+                const data = snapshot.data() as DiveData;
+                setDive({ ...data, id: snapshot.id });
+            }
+        }, (error) => {
+            console.error('Dive detail listener error: ', error);
+        });
+
+        return unsubscribe;
+    }, [route.params.dive.id]);
+
+    useEffect(() => {
+        navigation.setOptions({ title: dive.name });
+    }, [dive.name, navigation]);
+
+    return (
+        <View style={styles.container}>
+            <DiveDetailCard dive={dive} />
+            <Button
+                title="Edit Dive"
+                onPress={() => navigation.navigate('EditDive', { dive })}
+            />
+        </View>
+    );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        padding: 20,
+    },
+});

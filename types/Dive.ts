@@ -9,6 +9,11 @@ export interface DiveData {
     createdAt?: any;
 }
 
+// Editable fields of divedata required as strings for the DiveForm
+export type DiveFormValues =
+    Pick<DiveData, 'name' | 'location' | 'date'> &
+    Required<Pick<DiveData, 'duration' | 'maxDepth' | 'notes'>>;
+
 // Combined type for a dive record, including the unique ID from Firestore
 export type DiveRecord = DiveData & {
     id: string;

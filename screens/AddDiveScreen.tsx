@@ -1,13 +1,14 @@
 import { StatusBar } from 'expo-status-bar'
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { addDoc, collection, DIVES, firestore, serverTimestamp } from '../firebase/Config'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { useState } from 'react'
-import { DiveData } from '../types/Dive'
+import DiveForm from '../components/DiveForm'
+import type { DiveFormValues } from '../types/Dive'
 
 export default function AddDiveScreen() {
 
-    const [newDiveData, setNewDiveData] = useState<DiveData>({
+    const [newDiveData, setNewDiveData] = useState<DiveFormValues>({
         name: '',
         location: '',
         date: '',
@@ -15,6 +16,14 @@ export default function AddDiveScreen() {
         maxDepth: '',
         notes: ''
     })
+
+    // updates the blank data
+    const handleChange = (field: keyof DiveFormValues, value: string): void => {
+        // function takes currentData & returns a new object,
+        // ...currenData copies all the excisting fields into a new object
+        // [field]: value adds or replaces the property which name is in field
+        setNewDiveData((currentData) => ({ ...currentData, [field]: value }));
+    };
 
     const [isSaving, setIsSaving] = useState(false);
 
@@ -55,48 +64,13 @@ export default function AddDiveScreen() {
     return (
         <SafeAreaProvider>
             <SafeAreaView style={styles.container}>
-                <View style={styles.form}>
-                    <Text style={styles.title}>New Dive</Text>
-                    <Text style={styles.inputLabel}>Dive Name</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={newDiveData.name}
-                        // ... copies the existing newDiveData and updates the name field with the new text
-                        onChangeText={(text) => setNewDiveData({ ...newDiveData, name: text })}
-                    />
-                    <Text style={styles.inputLabel}>Location</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={newDiveData.location}
-                        onChangeText={(text) => setNewDiveData({ ...newDiveData, location: text })}
-                    />
-                    <Text style={styles.inputLabel}>Date</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={newDiveData.date}
-                        placeholder="YYYY-MM-DD"
-                        onChangeText={(text) => setNewDiveData({ ...newDiveData, date: text })}
-                    />
-                    <Text style={styles.inputLabel}>Duration</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={newDiveData.duration}
-                        onChangeText={(text) => setNewDiveData({ ...newDiveData, duration: text })}
-                    />
-                    <Text style={styles.inputLabel}>Max Depth</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={newDiveData.maxDepth}
-                        onChangeText={(text) => setNewDiveData({ ...newDiveData, maxDepth: text })}
-                    />
-                    <Text style={styles.inputLabel}>Notes</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={newDiveData.notes}
-                        onChangeText={(text) => setNewDiveData({ ...newDiveData, notes: text })}
-                    />
-                    <Button title="Save" onPress={handleSaveDive} disabled={isSaving} />
-                </View>
+                <DiveForm
+                    title="New Dive"
+                    values={newDiveData}
+                    isSaving={isSaving}
+                    onChange={handleChange}
+                    onSubmit={handleSaveDive}
+                />
                 <StatusBar style="auto" />
             </SafeAreaView>
         </SafeAreaProvider>
@@ -107,25 +81,5 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 20,
-    },
-    form: {
-        flex: 1,
-        justifyContent: 'center',
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: 'gray',
-        padding: 10,
-        marginVertical: 5,
-        borderRadius: 5,
-    },
-    inputLabel: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        marginTop: 10,
     },
 });
