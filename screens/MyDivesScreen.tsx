@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Button, Pressable, FlatList, StyleSheet, Text, View } from 'react-native';
 import { collection, firestore, DIVES, query, orderBy, onSnapshot } from '../firebase/Config';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -67,6 +67,10 @@ export default function MyDivesScreen({ navigation }: Props) {
                             </Pressable>
                         )}
                         keyExtractor={(item) => item.id}
+                    />
+                    <Button
+                        title="Add Dive"
+                        onPress={() => navigation.navigate('AddDive')}
                     />
                     <StatusBar style="auto" />
                 </View>

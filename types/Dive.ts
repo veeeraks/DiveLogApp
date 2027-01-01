@@ -22,6 +22,7 @@ export type DiveRecord = DiveData & {
 // Navigation screens & what parameters each accepts
 export type DiveStackParamList = {
     MyDives: undefined;
+    AddDive: undefined;
     DiveDetail: { dive: DiveRecord };
     EditDive: { dive: DiveRecord };
 }
