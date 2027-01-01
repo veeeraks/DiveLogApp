@@ -11,6 +11,7 @@ interface DiveFormProps {
         // callback when a value changes,
         // keyof limits the field name to one of the actual form fields -> prevents typos, that could not be caught
     onSubmit: () => void; // callback when the Save is pressed, parent screen decides what saving means
+    onDelete?: () => void; // callback when the Delete is pressed in EditDiveScreen
 }
 
 export default function DiveForm({
@@ -20,6 +21,7 @@ export default function DiveForm({
     isSaving,
     onChange,
     onSubmit,
+    onDelete,
 }: DiveFormProps) {
     return (
         <View style={styles.form}>
@@ -29,6 +31,7 @@ export default function DiveForm({
             <TextInput
                 style={styles.input}
                 value={values.name}
+                editable={!isSaving}
                 onChangeText={(text) => onChange('name', text)}
             />
 
@@ -36,6 +39,7 @@ export default function DiveForm({
             <TextInput
                 style={styles.input}
                 value={values.location}
+                editable={!isSaving}
                 onChangeText={(text) => onChange('location', text)}
             />
 
@@ -44,6 +48,7 @@ export default function DiveForm({
                 style={styles.input}
                 value={values.date}
                 placeholder="YYYY-MM-DD"
+                editable={!isSaving}
                 onChangeText={(text) => onChange('date', text)}
             />
 
@@ -51,6 +56,7 @@ export default function DiveForm({
             <TextInput
                 style={styles.input}
                 value={values.duration}
+                editable={!isSaving}
                 onChangeText={(text) => onChange('duration', text)}
             />
 
@@ -58,6 +64,7 @@ export default function DiveForm({
             <TextInput
                 style={styles.input}
                 value={values.maxDepth}
+                editable={!isSaving}
                 onChangeText={(text) => onChange('maxDepth', text)}
             />
 
@@ -65,6 +72,7 @@ export default function DiveForm({
             <TextInput
                 style={styles.input}
                 value={values.notes}
+                editable={!isSaving}
                 onChangeText={(text) => onChange('notes', text)}
             />
 
@@ -73,6 +81,15 @@ export default function DiveForm({
                 onPress={onSubmit}
                 disabled={isSaving}
             />
+
+            {onDelete && (
+                <Button
+                    title="Delete"
+                    onPress={onDelete}
+                    color="#862d2d"
+                    disabled={isSaving}
+                />
+            )}
         </View>
     );
 }
